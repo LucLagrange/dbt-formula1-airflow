@@ -81,7 +81,7 @@ with DAG(
 
     render_config = RenderConfig(
         load_method=LoadMode.DBT_MANIFEST,
-        select=["path:models/staging"],
+        select=["path:models/"],
         # KEY: one Airflow task per dbt node (no bundling inside the task group)
         node_conversion_by_task_group=False,
     )
@@ -90,8 +90,8 @@ with DAG(
         execution_mode=ExecutionMode.DOCKER,
     )
 
-    dbt_staging = DbtTaskGroup(
-        group_id="dbt_staging",
+    dbt_build = DbtTaskGroup(
+        group_id="dbt_build",
         project_config=project_config,
         profile_config=profile_config,
         render_config=render_config,
@@ -108,4 +108,4 @@ with DAG(
         },
     )
 
-    ingest_raw >> dbt_parse >> dbt_staging
+    ingest_raw >> dbt_parse >> dbt_build
