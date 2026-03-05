@@ -1,0 +1,50 @@
+version: 2
+
+models:
+  - name: dim_races
+    description: >
+      A denormalized dimension table representing each Grand Prix. 
+      It joins race event data with circuit geographical data to provide 
+      a single context for 'where' and 'when' a race took place.
+    columns:
+      - name: race_id
+        description: Primary key. Unique identifier for the race event.
+        tests:
+          - unique
+          - not_null
+
+      - name: circuit_id
+        description: Foreign key to the circuit where the race was held.
+
+      - name: race_name
+        description: The official name of the Grand Prix (e.g., 'British Grand Prix').
+
+      - name: circuit_name
+        description: The name of the track (e.g., 'Silverstone Circuit').
+
+      - name: location
+        description: The city or local area where the circuit is situated.
+
+      - name: country
+        description: The country hosting the race.
+
+      - name: race_date
+        description: The calendar date of the main Grand Prix race.
+
+      - name: race_time_utc
+        description: The scheduled start time of the race in UTC.
+
+      - name: season_year
+        description: The FIA Formula 1 World Championship season year.
+
+      - name: season_round
+        description: The sequential round number within the specific season.
+
+      - name: latitude
+        description: Geographic latitude of the circuit.
+      
+      - name: longitude
+        description: Geographic longitude of the circuit.
+
+      - name: altitude
+        description: Height above sea level in meters. Useful for performance analysis (thin air).

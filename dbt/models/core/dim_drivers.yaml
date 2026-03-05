@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: dim_drivers
+    description: >
+      A core dimension table containing descriptive attributes for all Formula 1 
+      drivers. This table provides a standardized view of driver identities 
+      for joining with race results and standings.
+    columns:
+      - name: driver_id
+        description: Primary key. Unique identifier for the driver.
+        tests:
+          - unique
+          - not_null
+
+      - name: driver_code
+        description: The official 3-letter driver abbreviation (e.g., 'LEC', 'NOR').
+
+      - name: driver_name
+        description: The full display name of the driver (Concatenated First + Last name).
+
+      - name: nationality
+        description: The nationality of the driver.
+
+      - name: date_of_birth
+        description: The driver's birth date.
+
+      - name: driver_number
+        description: The permanent racing number associated with the driver.
