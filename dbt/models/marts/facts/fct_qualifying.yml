@@ -1,0 +1,124 @@
+---
+version: 2
+models:
+    - name: fct_qualifying
+      description: >
+          One row per car entered in a qualifying session, from 1994 onwards.
+          Times are expressed in milliseconds so that gaps can be measured; the
+          knockout format only applies from 2006, before which every driver has
+          a single time in the Q1 columns.
+      data_tests:
+          - dbt_utils.unique_combination_of_columns:
+                arguments:
+                    combination_of_columns: [race_id, driver_id]
+      columns:
+          - name: qualify_id
+            description: Primary key. Surrogate identifier from the source system.
+            data_tests:
+                - not_null
+                - unique
+          - name: race_id
+            description: Foreign key to the race the session belongs to.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_races')
+                          field: race_id
+          - name: driver_id
+            description: Foreign key to the driver.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_drivers')
+                          field: driver_id
+          - name: constructor_id
+            description: Foreign key to the constructor.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_constructors')
+                          field: constructor_id
+          - name: circuit_id
+            description: Foreign key to the circuit.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_circuits')
+                          field: circuit_id
+          - name: qualifying_date
+            description: >
+                Date of the qualifying session, falling back to the race date
+                when the source has no session schedule.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_date')
+                          field: date_day
+          - name: season_year
+            description: Championship season.
+            data_tests:
+                - not_null
+          - name: season_round
+            description: Round number within the season.
+            data_tests:
+                - not_null
+          - name: car_number
+            description: Number carried by the car.
+          - name: final_session_reached
+            description: Last knockout session in which the driver set a time.
+            data_tests:
+                - accepted_values:
+                      arguments:
+                          values: [Q1, Q2, Q3]
+          - name: qualifying_position
+            description: Final position on the qualifying classification.
+            data_tests:
+                - not_negative
+                - at_most_one_per_group:
+                      arguments:
+                          group_by_columns: [race_id]
+          - name: q1_time_ms
+            description: Best Q1 lap, in milliseconds.
+            data_tests:
+                - not_negative
+          - name: q2_time_ms
+            description: Best Q2 lap, in milliseconds. NULL when knocked out in Q1.
+            data_tests:
+                - not_negative
+          - name: q3_time_ms
+            description: Best Q3 lap, in milliseconds. NULL when the driver did not reach Q3.
+            data_tests:
+                - not_negative
+          - name: best_qualifying_time_ms
+            description: Fastest lap set across all sessions, in milliseconds.
+            data_tests:
+                - not_negative
+          - name: pole_position_time_ms
+            description: Fastest time of the whole session, in milliseconds.
+            data_tests:
+                - not_negative
+          - name: gap_to_pole_ms
+            description: Difference to the pole time, in milliseconds.
+            data_tests:
+                - not_negative
+          - name: gap_to_pole_pct
+            description: >
+                Gap to pole as a percentage of the pole time, which is how
+                qualifying pace is compared across circuits and eras.
+            data_tests:
+                - not_negative
+          - name: is_pole_position
+            description: TRUE for the driver classified first in qualifying.
+          - name: reached_q2
+            description: TRUE when the driver set a time in Q2.
+            data_tests:
+                - not_null
+          - name: reached_q3
+            description: TRUE when the driver set a time in Q3.
+            data_tests:
+                - not_null

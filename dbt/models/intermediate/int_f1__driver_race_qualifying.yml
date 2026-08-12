@@ -1,0 +1,89 @@
+---
+version: 2
+models:
+    - name: int_f1__driver_race_qualifying
+      description: >
+          Qualifying results with the session times parsed from their display
+          format into milliseconds, which is what makes gaps computable. Covers
+          1994 onwards; the knockout format (Q1/Q2/Q3) only applies from 2006,
+          before which every driver has a single time in the Q1 column.
+      data_tests:
+          - dbt_utils.unique_combination_of_columns:
+                arguments:
+                    combination_of_columns: [race_id, driver_id]
+      columns:
+          - name: qualify_id
+            description: Primary key, inherited from the source qualifying table.
+            data_tests:
+                - not_null
+                - unique
+          - name: race_id
+            description: Foreign key to the race.
+            data_tests:
+                - not_null
+          - name: driver_id
+            description: Foreign key to the driver.
+            data_tests:
+                - not_null
+          - name: constructor_id
+            description: Foreign key to the constructor the driver qualified for.
+            data_tests:
+                - not_null
+          - name: car_number
+            description: Car number used in the session.
+          - name: qualifying_position
+            description: Final position on the qualifying classification.
+            data_tests:
+                - at_most_one_per_group:
+                      arguments:
+                          group_by_columns: [race_id]
+          - name: q1_time_ms
+            description: Best Q1 lap, in milliseconds. NULL when no time was set.
+            data_tests:
+                - not_negative
+          - name: q2_time_ms
+            description: Best Q2 lap, in milliseconds. NULL when the driver was knocked out in Q1.
+            data_tests:
+                - not_negative
+          - name: q3_time_ms
+            description: Best Q3 lap, in milliseconds. NULL when the driver did not reach Q3.
+            data_tests:
+                - not_negative
+          - name: best_qualifying_time_ms
+            description: Fastest lap the driver set across all sessions, in milliseconds.
+            data_tests:
+                - not_negative
+          - name: final_session_reached
+            description: Last knockout session in which the driver set a time.
+            data_tests:
+                - accepted_values:
+                      arguments:
+                          values: [Q1, Q2, Q3]
+          - name: pole_position_time_ms
+            description: Fastest time of the whole session, in milliseconds.
+          - name: gap_to_pole_ms
+            description: Difference between the driver's best time and the pole time, in milliseconds.
+            data_tests:
+                - not_negative
+          - name: is_pole_position
+            description: TRUE for the driver classified first in qualifying.
+
+unit_tests:
+    - name: test_qualifying_time_parsing_and_gap_to_pole
+      description: >
+          Scenario: a three-car session where one driver is knocked out in Q1.
+          Checks that display times become milliseconds, that the best time
+          falls back to the only lap a knocked-out driver set, and that the gap
+          to pole is measured against the fastest time of the session.
+      model: int_f1__driver_race_qualifying
+      given:
+          - input: ref('stg_f1__qualifying')
+            rows:
+                - {qualify_id: 1, race_id: 100, driver_id: 1, constructor_id: 9, car_number: 4, qualifying_position: 1, q1_time: '1:17.384', q2_time: '1:17.056', q3_time: '1:16.732'}
+                - {qualify_id: 2, race_id: 100, driver_id: 2, constructor_id: 6, car_number: 55, qualifying_position: 2, q1_time: '1:17.654', q2_time: '1:17.513', q3_time: '1:16.968'}
+                - {qualify_id: 3, race_id: 100, driver_id: 3, constructor_id: 3, car_number: 31, qualifying_position: 3, q1_time: '1:18.100', q2_time: null, q3_time: null}
+      expect:
+          rows:
+              - {qualify_id: 1, q1_time_ms: 77384, q3_time_ms: 76732, best_qualifying_time_ms: 76732, final_session_reached: 'Q3', gap_to_pole_ms: 0, is_pole_position: true}
+              - {qualify_id: 2, q1_time_ms: 77654, q3_time_ms: 76968, best_qualifying_time_ms: 76968, final_session_reached: 'Q3', gap_to_pole_ms: 236, is_pole_position: false}
+              - {qualify_id: 3, q1_time_ms: 78100, q3_time_ms: null, best_qualifying_time_ms: 78100, final_session_reached: 'Q1', gap_to_pole_ms: 1368, is_pole_position: false}

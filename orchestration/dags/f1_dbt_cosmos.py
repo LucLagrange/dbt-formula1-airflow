@@ -16,7 +16,15 @@ from cosmos import (
 )
 from cosmos.constants import ExecutionMode, LoadMode
 
-HOST_REPO_PATH = os.environ["HOST_REPO_PATH"]
+# Host path (real filesystem path on your machine). The Docker engine resolves
+# it outside of this container, so an empty value would only surface as an
+# opaque "field Source must not be empty" error when a task starts.
+HOST_REPO_PATH = os.environ.get("HOST_REPO_PATH", "").strip()
+if not HOST_REPO_PATH:
+    raise ValueError(
+        "HOST_REPO_PATH is empty. Set it to the absolute path of the repository "
+        "on the host, in the .env file at the root of the repository."
+    )
 
 REPO_MOUNT = "/workspace"
 DBT_DIR = f"{REPO_MOUNT}/dbt"
@@ -32,7 +40,7 @@ DBT_ENV = {
 }
 
 with DAG(
-    dag_id="f1__cosmos__staging_from_manifest",
+    dag_id="f1__cosmos__warehouse_from_manifest",
     start_date=datetime(2025, 1, 1),
     schedule=None,
     catchup=False,

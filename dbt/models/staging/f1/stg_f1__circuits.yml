@@ -11,7 +11,7 @@ models:
                 - unique
           - name: circuit_short_name
             description: Reference name for the circuit (e.g., 'monaco', 'silverstone')
-          - name: circuit_long_name
+          - name: circuit_name
             description: Official full name of the circuit
           - name: latitude
             description: Geographic latitude coordinate of the circuit

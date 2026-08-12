@@ -5,10 +5,15 @@ services:
       dockerfile: Dockerfile.airflow
     container_name: airflow3
     restart: unless-stopped
+    # Compose only auto-loads the .env sitting next to this file, so the repo
+    # root one is passed explicitly. HOST_REPO_PATH must be the absolute path of
+    # the repository on the host: the DAGs hand it to the Docker engine as the
+    # bind mount source, and the engine resolves it on the host, not in here.
+    env_file:
+      - ../.env
     environment:
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
-      HOST_REPO_PATH: ${HOST_REPO_PATH}
     volumes:
       - ./dags:/opt/airflow/dags
       # Let Airflow start containers on the host Docker engine

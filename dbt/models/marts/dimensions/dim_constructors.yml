@@ -1,0 +1,85 @@
+---
+version: 2
+models:
+    - name: dim_constructors
+      description: >
+          One row per constructor (the team that builds the car). The source
+          treats a renamed team as a new constructor, so Red Bull and Jaguar are
+          separate rows even though they share a factory.
+      columns:
+          - name: constructor_id
+            description: Primary key. Surrogate identifier from the source system.
+            data_tests:
+                - not_null
+                - unique
+          - name: constructor_ref
+            description: Readable slug for the constructor, for example 'red_bull'.
+            data_tests:
+                - not_null
+                - unique
+          - name: constructor_name
+            description: Display name, for example 'Red Bull'.
+            data_tests:
+                - not_null
+          - name: nationality
+            description: Racing nationality of the constructor's licence.
+          - name: constructor_url
+            description: Wikipedia page for the constructor.
+          - name: first_season
+            description: First season the constructor entered a car.
+          - name: last_season
+            description: Last season the constructor entered a car.
+          - name: first_race_date
+            description: Date of the constructor's first Grand Prix.
+          - name: last_race_date
+            description: Date of the constructor's most recent Grand Prix.
+          - name: seasons_contested
+            description: Number of distinct seasons with at least one entry.
+            data_tests:
+                - not_negative
+          - name: drivers_fielded
+            description: Number of distinct drivers who raced for the constructor.
+            data_tests:
+                - not_negative
+          - name: is_active
+            description: >
+                TRUE when the constructor entered a car in the most recent
+                season present in the warehouse.
+            data_tests:
+                - not_null
+          - name: career_races
+            description: Number of distinct Grands Prix entered.
+            data_tests:
+                - not_negative
+          - name: career_entries
+            description: Number of cars entered, usually two per race.
+            data_tests:
+                - not_null
+                - not_negative
+          - name: career_wins
+            description: Number of Grands Prix won.
+            data_tests:
+                - not_negative
+          - name: career_podiums
+            description: Number of top-three finishes.
+            data_tests:
+                - not_negative
+          - name: career_pole_starts
+            description: Number of races started from the front of the grid.
+            data_tests:
+                - not_negative
+          - name: career_retirements
+            description: Number of cars that started but did not finish.
+            data_tests:
+                - not_negative
+          - name: career_points
+            description: Championship points scored in Grands Prix, sprints excluded.
+            data_tests:
+                - not_negative
+          - name: career_championships
+            description: >
+                Number of constructors' titles won. The constructors'
+                championship only exists from 1958 onwards.
+            data_tests:
+                - not_null
+                - not_negative

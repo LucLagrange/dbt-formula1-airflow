@@ -1,0 +1,101 @@
+---
+version: 2
+models:
+    - name: fct_pit_stops
+      description: >
+          One row per pit stop, from 2011 onwards. Durations are measured from
+          pit entry to pit exit, so they include the pit lane transit and are
+          not comparable between circuits without normalising.
+      data_tests:
+          - dbt_utils.unique_combination_of_columns:
+                arguments:
+                    combination_of_columns: [race_id, driver_id, stop_number]
+      columns:
+          - name: pit_stop_key
+            description: >
+                Primary key. Hash of race, driver and stop number: the source
+                has no natural key for a pit stop.
+            data_tests:
+                - not_null
+                - unique
+          - name: race_id
+            description: Foreign key to the race.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_races')
+                          field: race_id
+          - name: driver_id
+            description: Foreign key to the driver.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_drivers')
+                          field: driver_id
+          - name: constructor_id
+            description: Foreign key to the constructor, the team performing the stop.
+            data_tests:
+                - relationships:
+                      arguments:
+                          to: ref('dim_constructors')
+                          field: constructor_id
+          - name: circuit_id
+            description: Foreign key to the circuit.
+            data_tests:
+                - not_null
+          - name: race_date
+            description: Foreign key to the calendar dimension.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_date')
+                          field: date_day
+          - name: season_year
+            description: Championship season.
+            data_tests:
+                - not_null
+          - name: season_round
+            description: Round number within the season.
+            data_tests:
+                - not_null
+          - name: stop_number
+            description: Sequence of the stop for this driver, starting at 1.
+            data_tests:
+                - not_null
+                - not_negative
+          - name: lap_number
+            description: Lap on which the driver entered the pits.
+            data_tests:
+                - not_negative
+          - name: pit_time
+            description: Local time of day at which the stop happened.
+          - name: duration_text
+            description: >
+                Duration as displayed. Usually seconds, but switches to
+                'mm:ss.SSS' for the very long stops caused by a red flag.
+          - name: duration_ms
+            description: Duration of the stop in milliseconds.
+            data_tests:
+                - not_null
+                - not_negative
+          - name: stint_length_laps
+            description: >
+                Laps run since the previous stop, counted from the start of the
+                race for the first stint.
+            data_tests:
+                - not_negative
+          - name: gap_to_fastest_stop_of_race_ms
+            description: Difference to the quickest stop of the race, in milliseconds.
+            data_tests:
+                - not_negative
+          - name: stop_rank_in_race
+            description: Rank of the stop by duration within the race, 1 being the quickest.
+            data_tests:
+                - not_negative
+          - name: is_fastest_stop_of_race
+            description: TRUE for the quickest stop of the race.
+            data_tests:
+                - not_null

@@ -1,0 +1,140 @@
+---
+version: 2
+models:
+    - name: fct_sprint_results
+      description: >
+          One row per car entered in a sprint race, from the format's
+          introduction in 2021. Sprint points count towards both championships
+          but are not part of fct_race_results, so a full points total has to
+          add the two facts together.
+      data_tests:
+          - dbt_utils.unique_combination_of_columns:
+                arguments:
+                    combination_of_columns: [race_id, driver_id]
+      columns:
+          - name: sprint_result_id
+            description: Primary key. Surrogate identifier from the source system.
+            data_tests:
+                - not_null
+                - unique
+          - name: race_id
+            description: Foreign key to the race weekend the sprint belongs to.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_races')
+                          field: race_id
+          - name: driver_id
+            description: Foreign key to the driver.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_drivers')
+                          field: driver_id
+          - name: constructor_id
+            description: Foreign key to the constructor whose car was entered.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_constructors')
+                          field: constructor_id
+          - name: circuit_id
+            description: Foreign key to the circuit.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_circuits')
+                          field: circuit_id
+          - name: status_id
+            description: Foreign key to the finishing status.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_status')
+                          field: status_id
+          - name: race_date
+            description: Date of the sprint race, the foreign key to the calendar.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_date')
+                          field: date_day
+          - name: season_year
+            description: Championship season.
+            data_tests:
+                - not_null
+          - name: season_round
+            description: Round number within the season.
+            data_tests:
+                - not_null
+          - name: car_number
+            description: Number carried by the car.
+          - name: finish_position_text
+            description: Raw classification code from the source.
+          - name: classification_status
+            description: Outcome of the entry, using the same vocabulary as fct_race_results.
+            data_tests:
+                - not_null
+          - name: status_group
+            description: Reason the car stopped, denormalised from dim_status.
+          - name: grid_position
+            description: Starting position of the sprint. NULL for a pit lane start.
+            data_tests:
+                - not_negative
+          - name: finish_position
+            description: Finishing position. NULL when the car was not classified.
+            data_tests:
+                - not_negative
+          - name: finish_position_order
+            description: Ranking of every entry, including cars that did not finish.
+            data_tests:
+                - not_null
+          - name: positions_gained
+            description: Grid position minus finishing position.
+          - name: points
+            description: Sprint points scored.
+            data_tests:
+                - not_null
+                - not_negative
+          - name: laps_completed
+            description: Number of laps completed.
+            data_tests:
+                - not_negative
+          - name: sprint_time_ms
+            description: Total sprint time, in milliseconds, for classified finishers.
+            data_tests:
+                - not_negative
+          - name: gap_to_winner_ms
+            description: Sprint time minus the winner's time, in milliseconds.
+            data_tests:
+                - not_negative
+          - name: fastest_lap_number
+            description: Lap on which the driver's fastest lap was set.
+          - name: fastest_lap_time_ms
+            description: The driver's fastest lap of the sprint, in milliseconds.
+            data_tests:
+                - not_negative
+          - name: is_classified
+            description: TRUE when the car was given a finishing position.
+            data_tests:
+                - not_null
+          - name: is_sprint_winner
+            description: TRUE for the winner of the sprint.
+            data_tests:
+                - not_null
+          - name: is_points_finish
+            description: TRUE when the entry scored at least one point.
+            data_tests:
+                - not_null
+          - name: is_pole_start
+            description: TRUE when the car started the sprint from the front.
+          - name: did_not_finish
+            description: TRUE when the car took the start but was not classified.
+            data_tests:
+                - not_null

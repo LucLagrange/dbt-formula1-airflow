@@ -1,0 +1,223 @@
+---
+version: 2
+models:
+    - name: fct_race_results
+      description: >
+          Central fact table: one row per car entered in a Grand Prix, from 1950
+          to today, enriched with the qualifying, race pace and pit stop metrics
+          of the same weekend.
+
+          The grain is the result, not the pair (race, driver). Between 1950 and
+          1978 a driver could take over a team mate's car mid-race, which the
+          source records as two results for the same driver in the same race.
+          Anything counting drivers per race must therefore aggregate rather
+          than assume uniqueness.
+
+          Metrics sourced from other sessions are only populated for the seasons
+          where the source has them: qualifying from 1994, lap timing from 1996
+          and pit stops from 2011.
+      columns:
+          - name: result_id
+            description: Primary key. Surrogate identifier from the source system.
+            data_tests:
+                - not_null
+                - unique
+          - name: race_id
+            description: Foreign key to the race.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_races')
+                          field: race_id
+          - name: driver_id
+            description: Foreign key to the driver.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_drivers')
+                          field: driver_id
+          - name: constructor_id
+            description: Foreign key to the constructor whose car was entered.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_constructors')
+                          field: constructor_id
+          - name: circuit_id
+            description: Foreign key to the circuit, denormalised from the race.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_circuits')
+                          field: circuit_id
+          - name: status_id
+            description: Foreign key to the finishing status.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_status')
+                          field: status_id
+          - name: race_date
+            description: Foreign key to the calendar dimension.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_date')
+                          field: date_day
+          - name: season_year
+            description: Championship season, denormalised for convenience.
+            data_tests:
+                - not_null
+          - name: season_round
+            description: Round number within the season.
+            data_tests:
+                - not_null
+          - name: car_number
+            description: Number carried by the car in this race.
+          - name: finish_position_text
+            description: >
+                Raw classification code from the source: a position, or R, D, E,
+                W, F, N. Kept for traceability; use classification_status instead.
+          - name: classification_status
+            description: >
+                Outcome of the entry: Classified, Retired, Disqualified,
+                Excluded, Withdrew, Failed to qualify or Not classified.
+            data_tests:
+                - not_null
+                - accepted_values:
+                      arguments:
+                          values:
+                              - Classified
+                              - Retired
+                              - Disqualified
+                              - Excluded
+                              - Withdrew
+                              - Failed to qualify
+                              - Not classified
+          - name: status_group
+            description: Reason the car stopped, denormalised from dim_status.
+          - name: grid_position
+            description: >
+                Starting position on the grid. NULL for a pit lane start, which
+                the source encodes as position zero.
+            data_tests:
+                - not_negative
+          - name: qualifying_position
+            description: Position in qualifying. NULL before 1994.
+          - name: finish_position
+            description: Finishing position. NULL when the car was not classified.
+            data_tests:
+                - not_negative
+          - name: finish_position_order
+            description: >
+                Ranking of every entry in the race, including the cars that did
+                not finish. Use it to order a classification end to end.
+            data_tests:
+                - not_null
+          - name: positions_gained
+            description: >
+                Grid position minus finishing position: positive when the driver
+                moved forward. NULL for pit lane starts and for cars that were
+                not classified.
+          - name: points
+            description: Championship points scored in this race, sprint points excluded.
+            data_tests:
+                - not_null
+                - not_negative
+          - name: laps_completed
+            description: Number of laps completed.
+            data_tests:
+                - not_negative
+          - name: laps_timed
+            description: Number of laps with individual timing available, from 1996.
+            data_tests:
+                - not_negative
+          - name: laps_led
+            description: Number of laps completed in first position, from 1996.
+            data_tests:
+                - not_negative
+          - name: race_time_ms
+            description: >
+                Total race time in milliseconds. Populated for classified
+                finishers on the lead lap only.
+            data_tests:
+                - not_negative
+          - name: gap_to_winner_ms
+            description: Race time minus the winner's race time, in milliseconds.
+            data_tests:
+                - not_negative
+          - name: best_lap_time_ms
+            description: Fastest lap set by this driver in the race, in milliseconds.
+            data_tests:
+                - not_negative
+          - name: average_lap_time_ms
+            description: Mean lap time across the race, in milliseconds.
+          - name: lap_time_stddev_ms
+            description: Spread of the driver's lap times, a proxy for consistency.
+            data_tests:
+                - not_negative
+          - name: fastest_lap_number
+            description: Lap on which the driver's fastest lap was set.
+          - name: fastest_lap_rank
+            description: Rank of that lap among all drivers, 1 being the fastest of the race.
+          - name: fastest_lap_time_ms
+            description: The driver's fastest lap as reported by the source, in milliseconds.
+            data_tests:
+                - not_negative
+          - name: fastest_lap_speed_kph
+            description: Average speed of that lap, in km/h.
+          - name: best_qualifying_time_ms
+            description: Best qualifying lap of the weekend, in milliseconds. NULL before 1994.
+          - name: gap_to_pole_ms
+            description: Qualifying gap to the pole time, in milliseconds.
+            data_tests:
+                - not_negative
+          - name: pit_stop_count
+            description: Number of pit stops. Zero both for a no-stop race and before 2011.
+            data_tests:
+                - not_null
+                - not_negative
+          - name: total_pit_stop_ms
+            description: Total time spent in pit stops, in milliseconds.
+            data_tests:
+                - not_negative
+          - name: fastest_pit_stop_ms
+            description: Shortest single stop of the race, in milliseconds.
+            data_tests:
+                - not_negative
+          - name: is_classified
+            description: TRUE when the car was given a finishing position.
+            data_tests:
+                - not_null
+          - name: is_race_winner
+            description: TRUE for the winner of the race.
+            data_tests:
+                - not_null
+          - name: is_podium_finish
+            description: TRUE for a top-three finish.
+            data_tests:
+                - not_null
+          - name: is_points_finish
+            description: TRUE when the entry scored at least one point.
+            data_tests:
+                - not_null
+          - name: is_pole_start
+            description: TRUE when the car started from the front of the grid.
+          - name: is_fastest_lap
+            description: TRUE when the driver set the fastest lap of the race.
+          - name: has_led_race
+            description: TRUE when the driver led at least one lap, from 1996.
+          - name: did_not_finish
+            description: TRUE when the car took the start but was not classified.
+            data_tests:
+                - not_null
+          - name: did_not_start
+            description: TRUE when the entry withdrew or failed to qualify.
+            data_tests:
+                - not_null

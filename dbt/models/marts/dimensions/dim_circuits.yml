@@ -1,0 +1,51 @@
+---
+version: 2
+models:
+    - name: dim_circuits
+      description: >
+          One row per circuit, with its geography and how often it has hosted a
+          Grand Prix. Circuits that were reconfigured over the years keep a
+          single row, so lap times are not comparable across eras without also
+          filtering on the season.
+      columns:
+          - name: circuit_id
+            description: Primary key. Surrogate identifier from the source system.
+            data_tests:
+                - not_null
+                - unique
+          - name: circuit_short_name
+            description: Readable slug for the circuit, for example 'monza'.
+            data_tests:
+                - not_null
+                - unique
+          - name: circuit_name
+            description: Official name of the track.
+            data_tests:
+                - not_null
+          - name: location
+            description: City or locality hosting the circuit.
+          - name: country
+            description: Country hosting the circuit.
+          - name: circuit_url
+            description: Wikipedia page for the circuit.
+          - name: latitude
+            description: Latitude in decimal degrees, for mapping.
+          - name: longitude
+            description: Longitude in decimal degrees, for mapping.
+          - name: altitude
+            description: >
+                Elevation in metres. Relevant to performance analysis because
+                thin air reduces both downforce and engine power.
+          - name: races_hosted
+            description: Number of Grands Prix held at the circuit.
+            data_tests:
+                - not_null
+                - not_negative
+          - name: seasons_hosted
+            description: Number of distinct seasons in which the circuit was used.
+            data_tests:
+                - not_negative
+          - name: first_race_date
+            description: Date of the first Grand Prix at the circuit.
+          - name: last_race_date
+            description: Date of the most recent Grand Prix at the circuit.

@@ -15,6 +15,9 @@ dbt/logs/
 dbt/.user.yml
 logs/
 
+# macOS
+.DS_Store
+
 # DuckDB local database file (do not commit)
 warehouse/duckdb/*.duckdb
 warehouse/duckdb/*.wal

@@ -1,70 +1,71 @@
-WITH status_codes AS (
+WITH status AS (
+    SELECT
+        status_id,
+        status_description
+    FROM {{ ref('stg_f1__status') }}
+),
+
+classified AS (
     SELECT
         status_id,
         status_description,
         CASE
-            -- 1. THE FINISHERS (Including those lapped)
+            WHEN status_description = 'Finished' THEN 'Finished'
+            -- '+1 Lap', '+3 Laps', ...: the car was still running at the flag
+            -- and is classified, it simply lost laps to the leader.
+            WHEN REGEXP_MATCHES(status_description, '^\+\d+ Laps?$') THEN 'Lapped'
             WHEN
-                status_id IN (
-                    1,
-                    11,
-                    12,
-                    13,
-                    14,
-                    15,
-                    16,
-                    17,
-                    18,
-                    19,
-                    45,
-                    50,
-                    53,
-                    55,
-                    58,
-                    88,
-                    111,
-                    112,
-                    113,
-                    114,
-                    115,
-                    116,
-                    117,
-                    118,
-                    119,
-                    120,
-                    122,
-                    123,
-                    124,
-                    125,
-                    127,
-                    128,
-                    133,
-                    134
+                status_description IN (
+                    'Accident',
+                    'Collision',
+                    'Collision damage',
+                    'Damage',
+                    'Debris',
+                    'Fatal accident',
+                    'Spun off'
                 )
-                THEN 'Finished'
-
-            -- 2. ACCIDENTS & DAMAGE (Driver error or contact)
-            WHEN status_id IN (3, 4, 20, 104, 130, 137, 138, 140)
-                THEN 'Accident/Collision'
-
-            -- 3. DISQUALIFIED & DID NOT QUALIFY (Regulatory issues)
-            WHEN status_id IN (2, 77, 81, 92, 96, 97)
-                THEN 'Disqualified/DNQ'
-
-            -- 4. RETIREMENTS (Voluntary or unknown)
-            WHEN status_id IN (31, 54, 62, 90)
-                THEN 'Retired/Withdrawn'
-
-            -- 5. MECHANICAL (Everything else: Engine, Brakes, ERS, etc.)
-            ELSE 'Mechanical/Technical'
-        END AS status_group
-    FROM {{ ref('stg_f1__status') }}
+                THEN 'Accident'
+            WHEN
+                status_description IN (
+                    '107% Rule',
+                    'Did not prequalify',
+                    'Did not qualify',
+                    'Disqualified',
+                    'Excluded',
+                    'Underweight'
+                )
+                THEN 'Regulatory'
+            WHEN
+                status_description IN (
+                    'Driver Seat',
+                    'Driver unwell',
+                    'Eye injury',
+                    'Illness',
+                    'Injured',
+                    'Injury',
+                    'Not classified',
+                    'Not restarted',
+                    'Physical',
+                    'Retired',
+                    'Safety',
+                    'Safety concerns',
+                    'Withdrew'
+                )
+                THEN 'Withdrawal'
+            -- Everything left is a car failure: engine, gearbox, ERS, brakes, ...
+            ELSE 'Mechanical'
+        END AS status_group,
+        CAST(
+            NULLIF(REGEXP_EXTRACT(status_description, '^\+(\d+) Laps?$', 1), '')
+            AS integer
+        ) AS laps_behind_leader
+    FROM status
 )
 
 SELECT
     status_id,
     status_description,
     status_group,
-    -- Logic: Only 'Finished' counts as a non-DNF
-    (status_group != 'Finished') AS is_dnf
-FROM status_codes
+    laps_behind_leader,
+    status_group IN ('Finished', 'Lapped') AS is_classified_status
+FROM classified

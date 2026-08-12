@@ -1,0 +1,78 @@
+---
+version: 2
+models:
+    - name: dim_seasons
+      description: >
+          One row per championship season, with the shape of the calendar and
+          both champions. For a season still in progress the champion columns
+          hold the current standings leader.
+      columns:
+          - name: season_year
+            description: Primary key. The championship year.
+            data_tests:
+                - not_null
+                - unique
+          - name: number_of_races
+            description: Number of Grands Prix on the calendar.
+            data_tests:
+                - not_null
+                - not_negative
+          - name: number_of_circuits
+            description: Number of distinct circuits visited.
+            data_tests:
+                - not_negative
+          - name: number_of_sprint_races
+            description: Number of weekends including a sprint race.
+            data_tests:
+                - not_negative
+          - name: season_start_date
+            description: Date of the opening round.
+          - name: season_end_date
+            description: Date of the final round.
+          - name: number_of_drivers
+            description: Number of distinct drivers entered during the season.
+            data_tests:
+                - not_negative
+          - name: number_of_constructors
+            description: Number of distinct constructors entered during the season.
+            data_tests:
+                - not_negative
+          - name: season_url
+            description: Wikipedia page for the season.
+          - name: champion_driver_id
+            description: Foreign key to the drivers' champion.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_drivers')
+                          field: driver_id
+          - name: champion_driver_name
+            description: Name of the drivers' champion.
+          - name: champion_driver_points
+            description: Points held by the champion after the final round.
+            data_tests:
+                - not_negative
+          - name: champion_driver_wins
+            description: Wins scored by the champion during the season.
+            data_tests:
+                - not_negative
+          - name: champion_constructor_id
+            description: >
+                Foreign key to the constructors' champion. NULL before 1958,
+                when the constructors' championship did not yet exist.
+            data_tests:
+                - relationships:
+                      arguments:
+                          to: ref('dim_constructors')
+                          field: constructor_id
+          - name: champion_constructor_name
+            description: Name of the constructors' champion.
+          - name: champion_constructor_points
+            description: Points held by the champion constructor after the final round.
+            data_tests:
+                - not_negative
+          - name: champion_constructor_wins
+            description: Wins scored by the champion constructor during the season.
+            data_tests:
+                - not_negative

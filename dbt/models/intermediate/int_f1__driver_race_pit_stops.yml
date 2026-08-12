@@ -1,0 +1,41 @@
+---
+version: 2
+models:
+    - name: int_f1__driver_race_pit_stops
+      description: >
+          Pit stops rolled up to one row per driver per race. Only covers races
+          from 2011 onwards, the first season with pit stop data in the source.
+      data_tests:
+          - dbt_utils.unique_combination_of_columns:
+                arguments:
+                    combination_of_columns: [race_id, driver_id]
+      columns:
+          - name: race_id
+            description: Foreign key to the race.
+            data_tests:
+                - not_null
+          - name: driver_id
+            description: Foreign key to the driver.
+            data_tests:
+                - not_null
+          - name: pit_stop_count
+            description: Number of pit stops made during the race.
+            data_tests:
+                - not_null
+                - not_negative
+          - name: total_pit_stop_ms
+            description: >
+                Total time spent in pit stops, in milliseconds. Measured from
+                pit entry to pit exit, so it includes the pit lane transit.
+            data_tests:
+                - not_negative
+          - name: fastest_pit_stop_ms
+            description: Shortest single stop of the race, in milliseconds.
+            data_tests:
+                - not_negative
+          - name: average_pit_stop_ms
+            description: Mean stop duration, in milliseconds.
+          - name: first_pit_stop_lap
+            description: Lap of the first stop, the end of the opening stint.
+          - name: last_pit_stop_lap
+            description: Lap of the last stop.
