@@ -1,0 +1,101 @@
+---
+version: 2
+models:
+    - name: fct_lap_times
+      description: >
+          One row per driver per lap, from 1996 onwards: roughly 590k rows and
+          by far the largest table of the warehouse. Still cheap enough on
+          DuckDB to be rebuilt in full on every run.
+      data_tests:
+          - dbt_utils.unique_combination_of_columns:
+                arguments:
+                    combination_of_columns: [race_id, driver_id, lap_number]
+      columns:
+          - name: lap_time_key
+            description: >
+                Primary key. Hash of race, driver and lap number: the source
+                has no natural key for a lap.
+            data_tests:
+                - not_null
+                - unique
+          - name: race_id
+            description: Foreign key to the race.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_races')
+                          field: race_id
+          - name: driver_id
+            description: Foreign key to the driver.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_drivers')
+                          field: driver_id
+          - name: constructor_id
+            description: Foreign key to the constructor the driver raced for.
+            data_tests:
+                - relationships:
+                      arguments:
+                          to: ref('dim_constructors')
+                          field: constructor_id
+          - name: circuit_id
+            description: Foreign key to the circuit.
+            data_tests:
+                - not_null
+          - name: race_date
+            description: Foreign key to the calendar dimension.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_date')
+                          field: date_day
+          - name: season_year
+            description: Championship season.
+            data_tests:
+                - not_null
+          - name: season_round
+            description: Round number within the season.
+            data_tests:
+                - not_null
+          - name: lap_number
+            description: Lap number, starting at 1.
+            data_tests:
+                - not_null
+                - not_negative
+          - name: lap_position
+            description: Position held by the driver at the end of the lap.
+            data_tests:
+                - not_negative
+          - name: lap_time_text
+            description: Lap time as displayed, for example '1:32.713'.
+          - name: lap_time_ms
+            description: Lap time in milliseconds.
+            data_tests:
+                - not_null
+                - not_negative
+          - name: cumulative_race_time_ms
+            description: >
+                Running total of the driver's lap times, which is what makes a
+                race trace or a gap-over-time chart possible.
+            data_tests:
+                - not_negative
+          - name: positions_lost_on_lap
+            description: >
+                Change in position against the previous lap: positive when the
+                driver dropped back. NULL on the first lap.
+          - name: gap_to_fastest_lap_of_race_ms
+            description: Difference to the fastest lap of the race, in milliseconds.
+            data_tests:
+                - not_negative
+          - name: is_personal_fastest_lap
+            description: TRUE on the driver's fastest lap of this race.
+            data_tests:
+                - not_null
+          - name: is_fastest_lap_of_race
+            description: TRUE on the fastest lap of the race, all drivers considered.
+            data_tests:
+                - not_null

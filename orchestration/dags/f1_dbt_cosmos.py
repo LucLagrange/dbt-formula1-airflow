@@ -16,7 +16,15 @@ from cosmos import (
 )
 from cosmos.constants import ExecutionMode, LoadMode
 
-HOST_REPO_PATH = os.environ["HOST_REPO_PATH"]
+# Host path (real filesystem path on your machine). The Docker engine resolves
+# it outside of this container, so an empty value would only surface as an
+# opaque "field Source must not be empty" error when a task starts.
+HOST_REPO_PATH = os.environ.get("HOST_REPO_PATH", "").strip()
+if not HOST_REPO_PATH:
+    raise ValueError(
+        "HOST_REPO_PATH is empty. Set it to the absolute path of the repository "
+        "on the host, in the .env file at the root of the repository."
+    )
 
 REPO_MOUNT = "/workspace"
 DBT_DIR = f"{REPO_MOUNT}/dbt"
@@ -32,7 +40,7 @@ DBT_ENV = {
 }
 
 with DAG(
-    dag_id="f1__cosmos__staging_from_manifest",
+    dag_id="f1__cosmos__warehouse_from_manifest",
     start_date=datetime(2025, 1, 1),
     schedule=None,
     catchup=False,
@@ -81,7 +89,7 @@ with DAG(
 
     render_config = RenderConfig(
         load_method=LoadMode.DBT_MANIFEST,
-        select=["path:models/staging"],
+        select=["path:models/"],
         # KEY: one Airflow task per dbt node (no bundling inside the task group)
         node_conversion_by_task_group=False,
     )
@@ -90,8 +98,8 @@ with DAG(
         execution_mode=ExecutionMode.DOCKER,
     )
 
-    dbt_staging = DbtTaskGroup(
-        group_id="dbt_staging",
+    dbt_build = DbtTaskGroup(
+        group_id="dbt_build",
         project_config=project_config,
         profile_config=profile_config,
         render_config=render_config,
@@ -108,4 +116,4 @@ with DAG(
         },
     )
 
-    ingest_raw >> dbt_parse >> dbt_staging
+    ingest_raw >> dbt_parse >> dbt_build

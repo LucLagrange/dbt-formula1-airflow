@@ -3,6 +3,10 @@ version: 2
 models:
     - name: stg_f1__pit_stops
       description: Staging table for pit stop data including timing and duration
+      data_tests:
+          - dbt_utils.unique_combination_of_columns:
+                arguments:
+                    combination_of_columns: [race_id, driver_id, stop_number]
       columns:
           - name: race_id
             description: Foreign key to races table (part of composite primary key)

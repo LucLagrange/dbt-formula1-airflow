@@ -1,0 +1,55 @@
+---
+version: 2
+models:
+    - name: int_f1__driver_race_laps
+      description: >
+          Lap-by-lap timing rolled up to one row per driver per race, so that the
+          results fact can carry race pace without joining half a million lap
+          rows. Only covers races from 1996 onwards, the first season with lap
+          timing in the source data.
+      data_tests:
+          - dbt_utils.unique_combination_of_columns:
+                arguments:
+                    combination_of_columns: [race_id, driver_id]
+      columns:
+          - name: race_id
+            description: Foreign key to the race.
+            data_tests:
+                - not_null
+          - name: driver_id
+            description: Foreign key to the driver.
+            data_tests:
+                - not_null
+          - name: laps_timed
+            description: Number of laps with a recorded time for this driver.
+            data_tests:
+                - not_null
+                - not_negative
+          - name: last_timed_lap
+            description: Highest lap number recorded for this driver.
+          - name: best_lap_time_ms
+            description: Fastest lap of the race for this driver, in milliseconds.
+            data_tests:
+                - not_negative
+          - name: average_lap_time_ms
+            description: Mean lap time, in milliseconds. Includes safety car and pit laps.
+          - name: median_lap_time_ms
+            description: >
+                Median lap time, in milliseconds. More representative of true
+                pace than the mean because it absorbs pit stops and safety cars.
+          - name: lap_time_stddev_ms
+            description: >
+                Standard deviation of the driver's lap times, used as a proxy
+                for consistency. Zero when a single lap was recorded.
+            data_tests:
+                - not_negative
+          - name: total_lap_time_ms
+            description: Sum of all recorded lap times, in milliseconds.
+          - name: laps_led
+            description: Number of laps completed in first position.
+            data_tests:
+                - not_negative
+          - name: best_lap_position
+            description: Best position held at the end of any lap.
+          - name: worst_lap_position
+            description: Worst position held at the end of any lap.

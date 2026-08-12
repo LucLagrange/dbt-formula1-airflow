@@ -25,10 +25,9 @@ clean-targets:         # directories to be removed by `dbt clean`
 
 # Configuring models
 # Full documentation: https://docs.getdbt.com/docs/configuring-models
-
-# In this example config, we tell dbt to build all models in the example/
-# directory as views. These settings can be overridden in the individual model
-# files using the `{{ config(...) }}` macro.
+#
+# Each layer gets its own schema, materialisation and tag. The tags are what the
+# Airflow DAG selects on, so adding a model to a layer is enough to schedule it.
 
 models:
     +dbt-osmosis: '{model}.yml'
@@ -39,8 +38,20 @@ models:
             force-inherit-descriptions: true
             skip-add-source-columns: true
     dbt_formula1_airflow:
-        +materialized: table
+        # Staging and intermediate are cheap-to-rebuild views: they hold no
+        # aggregation heavy enough to justify persisting on DuckDB.
         staging:
             +schema: staging
+            +materialized: view
+            +tags: [staging]
+        intermediate:
+            +schema: intermediate
+            +materialized: view
+            +tags: [intermediate]
+        marts:
+            +schema: marts
+            +materialized: table
+            +tags: [marts]
+
 flags:
     require_generic_test_arguments_property: true

@@ -1,0 +1,73 @@
+---
+version: 2
+models:
+    - name: int_f1__status_grouped
+      description: >
+          Turns the 139 raw finishing statuses into a handful of analysable
+          groups. The classification is driven by the status wording rather than
+          by a hard-coded list of identifiers, so a new status added upstream
+          lands in a sensible group on its own.
+      columns:
+          - name: status_id
+            description: Primary key, inherited from the source status table.
+            data_tests:
+                - not_null
+                - unique
+          - name: status_description
+            description: Raw status wording, for example 'Engine' or '+2 Laps'.
+            data_tests:
+                - not_null
+          - name: status_group
+            description: >
+                Analysis bucket for the status. 'Lapped' is a classified finish
+                behind the leader, 'Withdrawal' covers the driver or the team
+                stopping, 'Regulatory' covers exclusions and failures to qualify.
+            data_tests:
+                - not_null
+                - accepted_values:
+                      arguments:
+                          values:
+                              - Finished
+                              - Lapped
+                              - Accident
+                              - Mechanical
+                              - Regulatory
+                              - Withdrawal
+          - name: laps_behind_leader
+            description: >
+                Number of laps lost to the winner, parsed out of statuses such as
+                '+3 Laps'. NULL for every other status.
+            data_tests:
+                - not_negative
+          - name: is_classified_status
+            description: >
+                TRUE when the car was still classified at the end of the race,
+                whether on the lead lap or lapped.
+            data_tests:
+                - not_null
+
+unit_tests:
+    - name: test_status_grouping_rules
+      description: >
+          Covers the four branches that carry business logic: an outright
+          finish, a lapped finish (which must also yield the lap count), a
+          collision and an unknown mechanical failure falling through to the
+          catch-all group.
+      model: int_f1__status_grouped
+      given:
+          - input: ref('stg_f1__status')
+            rows:
+                - {status_id: 1, status_description: 'Finished'}
+                - {status_id: 13, status_description: '+3 Laps'}
+                - {status_id: 11, status_description: '+1 Lap'}
+                - {status_id: 4, status_description: 'Collision'}
+                - {status_id: 81, status_description: 'Did not qualify'}
+                - {status_id: 141, status_description: 'Cooling system'}
+      expect:
+          rows:
+              - {status_id: 1, status_group: 'Finished', laps_behind_leader: null, is_classified_status: true}
+              - {status_id: 13, status_group: 'Lapped', laps_behind_leader: 3, is_classified_status: true}
+              - {status_id: 11, status_group: 'Lapped', laps_behind_leader: 1, is_classified_status: true}
+              - {status_id: 4, status_group: 'Accident', laps_behind_leader: null, is_classified_status: false}
+              - {status_id: 81, status_group: 'Regulatory', laps_behind_leader: null, is_classified_status: false}
+              - {status_id: 141, status_group: 'Mechanical', laps_behind_leader: null, is_classified_status: false}

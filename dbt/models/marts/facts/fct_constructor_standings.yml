@@ -1,0 +1,85 @@
+---
+version: 2
+models:
+    - name: fct_constructor_standings
+      description: >
+          Periodic snapshot fact: the constructors' championship as it stood
+          after every round. The championship exists from 1958 onwards, so
+          earlier seasons have no rows. As with the drivers' standings, points
+          are cumulative and must not be summed across rounds.
+      data_tests:
+          - dbt_utils.unique_combination_of_columns:
+                arguments:
+                    combination_of_columns: [race_id, constructor_id]
+      columns:
+          - name: constructor_standings_id
+            description: Primary key. Surrogate identifier from the source system.
+            data_tests:
+                - not_null
+                - unique
+          - name: race_id
+            description: Foreign key to the race after which the standings were published.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_races')
+                          field: race_id
+          - name: constructor_id
+            description: Foreign key to the constructor.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_constructors')
+                          field: constructor_id
+          - name: circuit_id
+            description: Foreign key to the circuit of that race.
+            data_tests:
+                - not_null
+          - name: race_date
+            description: Foreign key to the calendar dimension.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_date')
+                          field: date_day
+          - name: season_year
+            description: Championship season.
+            data_tests:
+                - not_null
+          - name: season_round
+            description: Round number within the season.
+            data_tests:
+                - not_null
+          - name: standings_position_text
+            description: Raw position from the source, which can hold a non-numeric code.
+          - name: standings_position
+            description: Rank in the championship after this round.
+            data_tests:
+                - not_negative
+                - at_most_one_per_group:
+                      arguments:
+                          group_by_columns: [race_id]
+          - name: points
+            description: Championship points accumulated so far in the season.
+            data_tests:
+                - not_null
+                - not_negative
+          - name: wins
+            description: Wins accumulated so far in the season.
+            data_tests:
+                - not_negative
+          - name: points_behind_leader
+            description: Gap to the leading constructor at that point in the season.
+            data_tests:
+                - not_negative
+          - name: is_championship_leader
+            description: TRUE for the constructor leading the championship after this round.
+            data_tests:
+                - not_null
+          - name: is_final_round_of_season
+            description: TRUE for the snapshot that decided the championship.
+            data_tests:
+                - not_null

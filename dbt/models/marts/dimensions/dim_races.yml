@@ -1,0 +1,86 @@
+---
+version: 2
+models:
+    - name: dim_races
+      description: >
+          One row per Grand Prix, the "when and where" of every fact in the
+          schema. The circuit name and country are repeated on this dimension so
+          that the most common questions need a single join, while dim_circuits
+          remains available for circuit-level analysis.
+      data_tests:
+          - dbt_utils.unique_combination_of_columns:
+                arguments:
+                    combination_of_columns: [season_year, season_round]
+      columns:
+          - name: race_id
+            description: Primary key. Surrogate identifier from the source system.
+            data_tests:
+                - not_null
+                - unique
+          - name: circuit_id
+            description: Foreign key to the circuit hosting the race.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_circuits')
+                          field: circuit_id
+          - name: season_year
+            description: Championship season the race belongs to.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_seasons')
+                          field: season_year
+          - name: race_date
+            description: Date of the race itself, the grain of the date dimension.
+            data_tests:
+                - not_null
+                - relationships:
+                      arguments:
+                          to: ref('dim_date')
+                          field: date_day
+          - name: race_name
+            description: Official name of the Grand Prix, for example 'Italian Grand Prix'.
+            data_tests:
+                - not_null
+          - name: season_round
+            description: Position of the race in the season calendar, starting at 1.
+            data_tests:
+                - not_null
+                - not_negative
+          - name: race_url
+            description: Wikipedia page for the race.
+          - name: race_label
+            description: Season and race name combined, for example '2024 Italian Grand Prix'.
+            data_tests:
+                - not_null
+          - name: circuit_name
+            description: Name of the hosting circuit, denormalised from dim_circuits.
+          - name: circuit_location
+            description: City or locality of the hosting circuit.
+          - name: circuit_country
+            description: Country of the hosting circuit.
+          - name: race_time_utc
+            description: Scheduled start time in UTC. NULL for most races before 2005.
+          - name: fp1_date
+            description: Date of the first free practice session.
+          - name: fp2_date
+            description: Date of the second free practice session.
+          - name: fp3_date
+            description: Date of the third free practice session, absent on sprint weekends.
+          - name: qualifying_date
+            description: Date of the qualifying session.
+          - name: sprint_date
+            description: Date of the sprint race. NULL when the weekend had no sprint.
+          - name: has_sprint_race
+            description: TRUE when the weekend included a sprint race.
+            data_tests:
+                - not_null
+          - name: is_final_round_of_season
+            description: >
+                TRUE for the last round of the season, which is the snapshot
+                that decides the championship.
+            data_tests:
+                - not_null

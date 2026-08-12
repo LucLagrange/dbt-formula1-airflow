@@ -1,0 +1,40 @@
+---
+version: 2
+models:
+    - name: dim_status
+      description: >
+          One row per finishing status, with the analysis group it belongs to.
+          Joined from the results facts to answer "why did this car stop?".
+      columns:
+          - name: status_id
+            description: Primary key. Surrogate identifier from the source system.
+            data_tests:
+                - not_null
+                - unique
+          - name: status_description
+            description: Raw status wording, for example 'Engine' or '+2 Laps'.
+            data_tests:
+                - not_null
+          - name: status_group
+            description: >
+                Analysis bucket for the status: Finished, Lapped, Accident,
+                Mechanical, Regulatory or Withdrawal.
+            data_tests:
+                - not_null
+                - accepted_values:
+                      arguments:
+                          values:
+                              - Finished
+                              - Lapped
+                              - Accident
+                              - Mechanical
+                              - Regulatory
+                              - Withdrawal
+          - name: laps_behind_leader
+            description: Laps lost to the winner, for the lapped statuses only.
+            data_tests:
+                - not_negative
+          - name: is_classified_status
+            description: TRUE when the car was classified at the end of the race.
+            data_tests:
+                - not_null

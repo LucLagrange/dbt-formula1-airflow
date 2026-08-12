@@ -1,0 +1,112 @@
+---
+version: 2
+models:
+    - name: dim_drivers
+      description: >
+          One row per driver who has ever been entered in a World Championship
+          Grand Prix. Alongside the descriptive attributes the dimension carries
+          the driver's career record, so that leaderboards and filters such as
+          "race winners only" do not need to scan the results fact.
+      columns:
+          - name: driver_id
+            description: Primary key. Surrogate identifier from the source system.
+            data_tests:
+                - not_null
+                - unique
+          - name: driver_ref
+            description: Readable slug for the driver, for example 'max_verstappen'.
+            data_tests:
+                - not_null
+                - unique
+          - name: driver_code
+            description: >
+                Three-letter broadcast code, for example 'VER'. Only assigned
+                from 2007 onwards, so NULL for most historical drivers.
+          - name: driver_number
+            description: >
+                Permanent career number. Only exists for drivers active since
+                2014, when permanent numbers were introduced.
+          - name: first_name
+            description: Given name.
+          - name: last_name
+            description: Family name.
+          - name: driver_full_name
+            description: Given and family name concatenated, the default display label.
+            data_tests:
+                - not_null
+          - name: nationality
+            description: Nationality as a demonym, for example 'Dutch'.
+          - name: date_of_birth
+            description: Date of birth, the basis for any age-at-race calculation.
+          - name: driver_url
+            description: Wikipedia page for the driver.
+          - name: first_race_date
+            description: Date of the driver's first Grand Prix entry.
+          - name: last_race_date
+            description: Date of the driver's most recent Grand Prix entry.
+          - name: first_season
+            description: First season the driver was entered in.
+          - name: last_season
+            description: Last season the driver was entered in.
+          - name: seasons_contested
+            description: Number of distinct seasons with at least one entry.
+            data_tests:
+                - not_negative
+          - name: constructors_driven_for
+            description: Number of distinct constructors the driver raced for.
+            data_tests:
+                - not_negative
+          - name: is_active
+            description: >
+                TRUE when the driver was entered in the most recent season
+                present in the warehouse.
+            data_tests:
+                - not_null
+          - name: career_entries
+            description: Number of Grands Prix the driver was entered in.
+            data_tests:
+                - not_null
+                - not_negative
+          - name: career_starts
+            description: Entries where the driver took the start.
+            data_tests:
+                - not_negative
+          - name: career_wins
+            description: Number of Grands Prix won.
+            data_tests:
+                - not_negative
+          - name: career_podiums
+            description: Number of top-three finishes.
+            data_tests:
+                - not_negative
+          - name: career_pole_starts
+            description: Number of races started from the front of the grid.
+            data_tests:
+                - not_negative
+          - name: career_fastest_laps
+            description: Number of races where the driver set the fastest lap.
+            data_tests:
+                - not_negative
+          - name: career_points_finishes
+            description: Number of races that scored at least one point.
+            data_tests:
+                - not_negative
+          - name: career_retirements
+            description: Number of races started but not finished.
+            data_tests:
+                - not_negative
+          - name: career_points
+            description: >
+                Championship points scored in Grands Prix. Sprint points are not
+                included; they are measured in fct_sprint_results.
+            data_tests:
+                - not_negative
+          - name: career_laps
+            description: Total race laps completed.
+            data_tests:
+                - not_negative
+          - name: career_championships
+            description: Number of drivers' titles won.
+            data_tests:
+                - not_null
+                - not_negative

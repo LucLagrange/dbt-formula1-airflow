@@ -1,0 +1,46 @@
+---
+version: 2
+models:
+    - name: int_f1__season_champions
+      description: >
+          One row per season with the drivers' and constructors' champions,
+          read from the standings published after the final round. For a season
+          still in progress this returns the current leader rather than a
+          champion. The constructors' title only exists from 1958 onwards, so
+          earlier seasons have no champion constructor.
+      columns:
+          - name: season_year
+            description: Championship season.
+            data_tests:
+                - not_null
+                - unique
+          - name: final_race_id
+            description: Race whose standings decided the championship.
+            data_tests:
+                - not_null
+          - name: final_round
+            description: Round number of that final race.
+          - name: final_race_date
+            description: Date of that final race.
+          - name: champion_driver_id
+            description: Driver classified first in the standings after the final round.
+            data_tests:
+                - not_null
+          - name: champion_driver_points
+            description: Points held by the champion driver at the end of the season.
+            data_tests:
+                - not_negative
+          - name: champion_driver_wins
+            description: Wins scored by the champion driver during the season.
+            data_tests:
+                - not_negative
+          - name: champion_constructor_id
+            description: Constructor classified first in the standings after the final round.
+          - name: champion_constructor_points
+            description: Points held by the champion constructor at the end of the season.
+            data_tests:
+                - not_negative
+          - name: champion_constructor_wins
+            description: Wins scored by the champion constructor during the season.
+            data_tests:
+                - not_negative

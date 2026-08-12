@@ -1,0 +1,64 @@
+---
+version: 2
+models:
+    - name: int_f1__constructor_career_stats
+      description: >
+          Career totals per constructor. A constructor fields two or more cars
+          per race, so `career_entries` counts cars while `career_races` counts
+          events.
+      columns:
+          - name: constructor_id
+            description: Primary key, the constructor.
+            data_tests:
+                - not_null
+                - unique
+          - name: career_entries
+            description: Number of cars entered across all Grands Prix.
+            data_tests:
+                - not_null
+                - not_negative
+          - name: career_races
+            description: Number of distinct Grands Prix entered.
+            data_tests:
+                - not_negative
+          - name: drivers_fielded
+            description: Number of distinct drivers who raced for the constructor.
+            data_tests:
+                - not_negative
+          - name: seasons_contested
+            description: Number of distinct seasons with at least one entry.
+            data_tests:
+                - not_negative
+          - name: first_season
+            description: First season with an entry.
+          - name: last_season
+            description: Last season with an entry.
+          - name: first_race_date
+            description: Date of the first Grand Prix entered.
+          - name: last_race_date
+            description: Date of the last Grand Prix entered.
+          - name: career_points
+            description: Total championship points scored in Grands Prix.
+            data_tests:
+                - not_negative
+          - name: career_wins
+            description: Number of Grands Prix won.
+            data_tests:
+                - not_negative
+          - name: career_podiums
+            description: Number of top-three finishes.
+            data_tests:
+                - not_negative
+          - name: career_pole_starts
+            description: Number of races started from the front of the grid.
+            data_tests:
+                - not_negative
+          - name: career_retirements
+            description: Number of cars that started but did not finish.
+            data_tests:
+                - not_negative
+          - name: career_championships
+            description: Number of constructors' titles won.
+            data_tests:
+                - not_null
+                - not_negative

@@ -1,0 +1,79 @@
+---
+version: 2
+models:
+    - name: int_f1__driver_career_stats
+      description: >
+          Career totals per driver, aggregated over every Grand Prix entry.
+          Points are Grand Prix points only: sprint points live in
+          fct_sprint_results and are deliberately not added here.
+      columns:
+          - name: driver_id
+            description: Primary key, the driver.
+            data_tests:
+                - not_null
+                - unique
+          - name: career_entries
+            description: Number of Grands Prix the driver was entered in.
+            data_tests:
+                - not_null
+                - not_negative
+          - name: career_starts
+            description: >
+                Entries where the driver actually took the start, excluding
+                withdrawals and failures to qualify.
+            data_tests:
+                - not_negative
+          - name: seasons_contested
+            description: Number of distinct seasons with at least one entry.
+            data_tests:
+                - not_negative
+          - name: constructors_driven_for
+            description: Number of distinct constructors the driver raced for.
+          - name: first_season
+            description: First season with an entry.
+          - name: last_season
+            description: Last season with an entry.
+          - name: first_race_date
+            description: Date of the first Grand Prix entered.
+          - name: last_race_date
+            description: Date of the last Grand Prix entered.
+          - name: career_points
+            description: Total championship points scored in Grands Prix.
+            data_tests:
+                - not_negative
+          - name: career_laps
+            description: Total race laps completed.
+            data_tests:
+                - not_negative
+          - name: career_wins
+            description: Number of Grands Prix won.
+            data_tests:
+                - not_negative
+          - name: career_podiums
+            description: Number of top-three finishes.
+            data_tests:
+                - not_negative
+          - name: career_points_finishes
+            description: Number of races that scored at least one point.
+            data_tests:
+                - not_negative
+          - name: career_pole_starts
+            description: >
+                Number of races started from the front of the grid. Grid
+                position is used rather than qualifying position because
+                qualifying data only exists from 1994 onwards.
+            data_tests:
+                - not_negative
+          - name: career_fastest_laps
+            description: Number of races where the driver set the fastest lap.
+            data_tests:
+                - not_negative
+          - name: career_retirements
+            description: Number of races the driver started but did not finish.
+            data_tests:
+                - not_negative
+          - name: career_championships
+            description: Number of drivers' titles won.
+            data_tests:
+                - not_null
+                - not_negative

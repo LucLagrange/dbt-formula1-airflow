@@ -1,0 +1,63 @@
+---
+version: 2
+models:
+    - name: dim_date
+      description: >
+          Conformed calendar dimension, one row per day from 1950 to 2030. Every
+          fact carries a race date that joins to `date_day`, which is what makes
+          "results by month" or "races per quarter" possible without date maths
+          in the BI tool.
+      columns:
+          - name: date_day
+            description: Primary key. The calendar day.
+            data_tests:
+                - not_null
+                - unique
+          - name: year_number
+            description: Calendar year.
+            data_tests:
+                - not_null
+          - name: quarter_number
+            description: Calendar quarter, 1 to 4.
+            data_tests:
+                - dbt_utils.accepted_range:
+                      arguments:
+                          min_value: 1
+                          max_value: 4
+                          inclusive: true
+          - name: month_number
+            description: Month of the year, 1 to 12.
+            data_tests:
+                - dbt_utils.accepted_range:
+                      arguments:
+                          min_value: 1
+                          max_value: 12
+                          inclusive: true
+          - name: month_name
+            description: Full month name, for example 'March'.
+          - name: day_of_month
+            description: Day of the month, 1 to 31.
+          - name: day_of_year
+            description: Day of the year, 1 to 366.
+          - name: day_of_week
+            description: ISO day of the week, 1 for Monday through 7 for Sunday.
+            data_tests:
+                - dbt_utils.accepted_range:
+                      arguments:
+                          min_value: 1
+                          max_value: 7
+                          inclusive: true
+          - name: day_name
+            description: Full day name, for example 'Sunday'.
+          - name: week_of_year
+            description: Week number within the year.
+          - name: year_month_label
+            description: Year and month as 'YYYY-MM', a convenient axis label.
+          - name: first_day_of_month
+            description: First day of the month containing this date.
+          - name: first_day_of_year
+            description: First day of the year containing this date.
+          - name: is_weekend
+            description: TRUE on Saturdays and Sundays, when races are held.
+            data_tests:
+                - not_null
